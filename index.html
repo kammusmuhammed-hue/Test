@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<title>🎄 Gizli Yılbaşı Mesaj Ağacı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  overflow:hidden;
+}
+
+/* Kar */
+.snow{
+  position:fixed;
+  top:-10px;
+  width:6px;
+  height:6px;
+  background:white;
+  border-radius:50%;
+  animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(110vh);}}
+
+/* Kutular */
+.box{
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(8px);
+  padding:22px;
+  border-radius:18px;
+  width:90%;
+  max-width:420px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
+  z-index:2;
+}
+
+input,button{
+  width:100%;
+  padding:13px;
+  margin-top:12px;
+  border-radius:12px;
+  border:none;
+  font-size:15px;
+}
+input{background:#fff;}
+button{
+  background:linear-gradient(135deg,#1db954,#1aa34a);
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* Ağaç */
+.tree{position:relative;width:220px;height:320px;margin:20px auto;}
+.layer{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  border-left:110px solid transparent;
+  border-right:110px solid transparent;
+  border-bottom:90px solid #1db954;
+}
+.layer.two{top:70px;border-left-width:130px;border-right-width:130px;}
+.layer.three{top:150px;border-left-width:150px;border-right-width:150px;}
+
+.ornament{
+  position:absolute;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  box-shadow:0 0 10px #fff;
+  cursor:pointer;
+}
+
+/* Mutlu Yıllar Efekti */
+#celebration{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:rgba(0,0,0,.75);
+  z-index:999;
+}
+#celebration h1{
+  font-size:32px;
+  animation:pop .6s ease;
+}
+@keyframes pop{
+  0%{transform:scale(.3);opacity:0}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* Konfeti */
+.confetti{
+  position:absolute;
+  width:8px;
+  height:8px;
+  animation:confetti 2s linear forwards;
+}
+@keyframes confetti{
+  to{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+
+/* Hakkımda */
+.about{
+  margin-top:14px;
+  font-size:13px;
+  opacity:.85;
+  cursor:pointer;
+  text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<audio autoplay loop>
+<source src="https://cdn.pixabay.com/audio/2022/10/30/audio_1c0f5c4c44.mp3">
+</audio>
+
+<div class="box" id="guestBox">
+<h2>🎁 Yeni Yıl Mesajı</h2>
+<input id="name" placeholder="Adın">
+<input id="message" placeholder="Mesajın">
+<button onclick="addMessage()">Gönder</button>
+<div class="about" onclick="goInsta()">Hakkımda</div>
+</div>
+
+<div class="box" id="adminPanel" style="display:none">
+<h2>🎄 Admin Paneli</h2>
+<div class="tree" id="tree">
+<div class="layer"></div>
+<div class="layer two"></div>
+<div class="layer three"></div>
+</div>
+</div>
+
+<!-- Mutlu Yıllar -->
+<div id="celebration">
+<h1 id="celebrateText"></h1>
+</div>
+
+<script>
+/* Kar */
+for(let i=0;i<50;i++){
+  let s=document.createElement("div");
+  s.className="snow";
+  s.style.left=Math.random()*100+"vw";
+  s.style.animationDuration=5+Math.random()*5+"s";
+  document.body.appendChild(s);
+}
+
+/* Mesaj Gönder */
+function addMessage(){
+  const name=document.getElementById("name").value;
+  const msg=document.getElementById("message").value;
+  if(!name||!msg){alert("Boş bırakma");return;}
+
+  let arr=JSON.parse(localStorage.getItem("messages")||"[]");
+  arr.push({name,msg});
+  localStorage.setItem("messages",JSON.stringify(arr));
+
+  showCelebration(name);
+  document.getElementById("name").value="";
+  document.getElementById("message").value="";
+}
+
+/* Mutlu Yıllar Efekti */
+function showCelebration(name){
+  const c=document.getElementById("celebration");
+  document.getElementById("celebrateText").innerText="🎉 Mutlu Yıllar "+name+"!";
+  c.style.display="flex";
+
+  for(let i=0;i<40;i++){
+    let f=document.createElement("div");
+    f.className="confetti";
+    f.style.left=Math.random()*100+"vw";
+    f.style.background=`hsl(${Math.random()*360},80%,60%)`;
+    document.body.appendChild(f);
+  }
+
+  setTimeout(()=>c.style.display="none",2500);
+}
+
+/* Instagram */
+function goInsta(){
+  window.open("https://instagram.com/mhtkmms","_blank");
+}
+</script>
+
+</body>
+</html>
